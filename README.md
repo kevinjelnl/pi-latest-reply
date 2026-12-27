@@ -69,7 +69,7 @@ The popup supports:
 | `PageUp` / `PageDown` | Scroll by a page |
 | `q` / `Escape` / `Alt+V` | Close the popup |
 
-The border follows the currently selected Pi thinking level (`thinkingLow`, `thinkingMedium`, `thinkingHigh`, etc.). The popup keeps user prompts and textual assistant replies from the active session branch, so previous turns remain available while Pi is running. Press `p` to toggle the selected turn between its prompt and reply. Copying is intentionally limited to the latest reply; `/copy` remains Pi's built-in command.
+The border follows the currently selected Pi thinking level (`thinkingLow`, `thinkingMedium`, `thinkingHigh`, etc.). The popup keeps one entry per user prompt that has a textual assistant reply, associating subsequent textual assistant messages with that prompt and displaying the latest one. Prompts without text are shown as `(No text user prompt)`. Press `p` to toggle the selected entry between its prompt and reply. Copying is intentionally limited to the latest reply; `/copy` remains Pi's built-in command.
 
 ## Keybindings
 
@@ -110,7 +110,7 @@ Values may be percentages or terminal-cell numbers. `topOffset` controls the pop
 
 The response viewer is intentionally read-only; editing a response would turn it into a separate document rather than a conversation viewer.
 
-The response is captured from Pi's finalized `message_end` event. It is not written to a separate temporary Markdown file.
+Textual replies are captured from Pi's finalized `message_end` events and grouped under their user prompt; replaying the active branch uses the same grouping. The viewer does not write to a separate temporary Markdown file.
 
 ## Configuration
 

@@ -6,7 +6,8 @@ import { copyToClipboard, getMarkdownTheme } from "@earendil-works/pi-coding-age
 
 type Turn = { prompt: string; reply: string };
 let turns: Turn[] = [];
-let pendingPrompt = "";
+let pendingPrompt: string | undefined;
+let activeTurn = -1;
 
 function loadBindings(): Record<string, string[]> {
   try {
@@ -49,21 +50,29 @@ const matchesBinding = (data: string, name: string, fallback: string[]) =>
   keysFor(name, fallback).some((key) => matchesKey(data, key));
 
 function textOf(message: any): string {
-  if (typeof message?.content === "string") return message.content;
-  return (message?.content ?? [])
-    .filter((part: any) => part.type === "text")
+  const content = message?.content;
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .filter((part: any) => part && typeof part === "object" && part.type === "text" && typeof part.text === "string")
     .map((part: any) => part.text)
     .join("\n");
 }
 
 function addMessage(message: any): void {
+  if (!message || typeof message !== "object" || (message.role !== "user" && message.role !== "assistant")) return;
   const text = textOf(message);
-  if (!text) return;
   if (message.role === "user") {
-    pendingPrompt = text;
-  } else if (message.role === "assistant" && turns.at(-1)?.reply !== text) {
-    turns.push({ prompt: pendingPrompt, reply: text });
-    pendingPrompt = "";
+    pendingPrompt = text || "(No text user prompt)";
+    activeTurn = -1;
+  } else if (text && message.role === "assistant") {
+    if (pendingPrompt !== undefined) {
+      turns.push({ prompt: pendingPrompt, reply: text });
+      activeTurn = turns.length - 1;
+      pendingPrompt = undefined;
+    } else if (activeTurn >= 0) {
+      turns[activeTurn].reply = text;
+    }
   }
 }
 
@@ -271,14 +280,15 @@ class ReplyViewer {
 export default function (pi: any) {
   pi.on("session_start", (_event: any, ctx: any) => {
     turns = [];
-    pendingPrompt = "";
-    for (const entry of ctx.sessionManager.getBranch()) addMessage(entry.message);
+    pendingPrompt = undefined;
+    activeTurn = -1;
+    for (const entry of ctx.sessionManager.getBranch()) addMessage(entry?.message);
   });
-  pi.on("message_end", (event: any) => addMessage(event.message));
+  pi.on("message_end", (event: any) => addMessage(event?.message));
 
   const showLatest = async (ctx: any) => {
     if (!turns.length) {
-      for (const entry of ctx.sessionManager.getBranch()) addMessage(entry.message);
+      for (const entry of ctx.sessionManager.getBranch()) addMessage(entry?.message);
     }
     if (!turns.length) {
       ctx.ui.notify("No assistant response yet", "warning");
