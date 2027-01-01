@@ -137,7 +137,7 @@ Pi's normal editor binding for `Ctrl+U` can be disabled separately in `~/.pi/age
 The extension is a single TypeScript file:
 
 ```text
-extensions/latest-reply.ts
+extensions/index.ts
 ```
 
 Pi provides `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` when loading extensions, so they are listed as peer dependencies rather than bundled into this package.

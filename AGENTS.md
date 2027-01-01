@@ -2,7 +2,7 @@
 
 ## Project shape
 
-- `extensions/latest-reply.ts` is the complete Pi extension.
+- `extensions/index.ts` is the complete Pi extension.
 - `package.json` is the Pi package manifest and npm metadata.
 - `assets/` contains README/gallery screenshots.
 

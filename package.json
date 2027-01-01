@@ -23,7 +23,7 @@
   ],
   "pi": {
     "extensions": [
-      "./extensions/latest-reply.ts"
+      "./extensions/index.ts"
     ],
     "image": "https://raw.githubusercontent.com/kevinjelnl/pi-latest-reply/main/assets/mobile_example.png"
   },
